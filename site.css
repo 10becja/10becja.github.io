@@ -1,0 +1,421 @@
+:root {
+	--bg: #2B2E35;
+	--ink: #F4F4F5;
+	--muted: #B4B6BD;
+	--rule: #454952;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	background:
+		radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.5px) 0 0 / 24px 24px,
+		radial-gradient(ellipse 90% 70% at 50% 0%, #3A3E48 0%, var(--bg) 75%);
+	background-color: var(--bg);
+	color: var(--ink);
+	font-family: Inter, system-ui, sans-serif;
+	padding: 72px 24px 40px;
+	display: flex;
+	flex-direction: column;
+}
+
+.page {
+	flex-grow: 1;
+	width: 100%;
+	max-width: 1040px;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 56px;
+}
+
+/* Header */
+
+.site-header {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.eyebrow {
+	font-family: 'Space Grotesk', sans-serif;
+	font-size: 14px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+h1 {
+	margin: 0;
+	font-family: 'Space Grotesk', sans-serif;
+	font-size: clamp(44px, 8vw, 64px);
+	line-height: 1.05;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+.tagline {
+	margin: 0;
+	font-size: 18px;
+	line-height: 1.5;
+	color: var(--muted);
+	max-width: 560px;
+}
+
+/* Cards */
+
+.apps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 32px;
+}
+
+.card {
+	flex: 1 1 380px;
+	min-width: 0;
+	border-radius: 16px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+.card-body {
+	padding: 24px 28px 28px;
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+}
+
+.card-body p {
+	margin: 0;
+}
+
+.card-action {
+	margin-top: auto;
+	padding-top: 8px;
+	text-align: center;
+}
+
+.card h2 {
+	margin: 0;
+}
+
+/* Fallout card */
+
+.card-fallout {
+	background-color: #070B07;
+	background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0px, rgba(0, 0, 0, 0.35) 1px, transparent 1px, transparent 3px);
+	border: 1px solid #1F3A24;
+	box-shadow: 0 0 0 1px rgba(57, 255, 122, 0.08), 0 20px 40px rgba(0, 0, 0, 0.25);
+	font-family: VT323, ui-monospace, monospace;
+	color: #39FF7A;
+}
+
+.terminal {
+	padding: 28px 28px 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 22px;
+	line-height: 1.2;
+	text-shadow: 0 0 6px rgba(57, 255, 122, 0.55);
+	border-bottom: 1px dashed #1F3A24;
+}
+
+.terminal .words {
+	color: #8BFFB0;
+	white-space: pre;
+}
+
+.terminal .highlight {
+	background: #39FF7A;
+	color: #070B07;
+	padding: 0 6px;
+}
+
+.terminal .cursor {
+	display: inline-block;
+	width: 12px;
+	height: 20px;
+	background: #39FF7A;
+	vertical-align: middle;
+	animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+.card-fallout .card-body {
+	gap: 14px;
+	text-align: center;
+}
+
+.card-fallout h2 {
+	font-size: 36px;
+	line-height: 1;
+	font-weight: 400;
+	text-shadow: 0 0 8px rgba(57, 255, 122, 0.5);
+}
+
+.card-fallout p {
+	font-size: 21px;
+	line-height: 1.25;
+	color: #A7F3C0;
+}
+
+.btn-terminal {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	padding: 0 20px;
+	border: 2px solid #39FF7A;
+	color: #39FF7A;
+	text-decoration: none;
+	font-size: 24px;
+}
+
+.btn-terminal:hover,
+.btn-terminal:focus-visible {
+	background: #39FF7A;
+	color: #070B07;
+}
+
+/* Dirty Santa card */
+
+.card-santa {
+	padding: 8px;
+	border-radius: 18px;
+	background: repeating-linear-gradient(-45deg, #B91C1C 0 10px, #FFFFFF 10px 20px);
+	box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.snow {
+	flex-grow: 1;
+	position: relative;
+	overflow: hidden;
+	border-radius: 11px;
+	display: flex;
+	flex-direction: column;
+	background: url(dirty-santa/images/background.jpg) center / cover no-repeat;
+}
+
+.snow-title {
+	position: relative;
+	flex-grow: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 52px 24px 18px;
+}
+
+.card-santa h2 {
+	font-family: 'Beau Rivage', cursive;
+	font-size: clamp(64px, 12vw, 84px);
+	line-height: 1;
+	font-weight: 400;
+	color: #0B2545;
+	text-shadow: 0 2px 12px rgba(255, 255, 255, 0.9);
+}
+
+.snow .gift-icon {
+	position: absolute;
+	top: 20px;
+	right: 22px;
+}
+
+/* Same falling-snow approach as the Dirty Santa app, scaled down to the card */
+
+.snowflake {
+	position: absolute;
+	top: -30px;
+	left: var(--x);
+	color: #FFFFFF;
+	font-size: var(--size, 16px);
+	font-family: Arial, sans-serif;
+	text-shadow: 0 0 4px rgba(11, 37, 69, 0.6);
+	user-select: none;
+	animation: snowflake-shake 3s ease-in-out infinite;
+	animation-delay: var(--shake-delay, 0s);
+}
+
+.snowflake .inner {
+	display: block;
+	animation: snowflake-fall var(--fall, 9s) linear infinite;
+	/* Negative delays start each flake mid-fall, so the card isn't empty on load */
+	animation-delay: var(--fall-delay, 0s);
+}
+
+@keyframes snowflake-fall {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(460px);
+	}
+}
+
+@keyframes snowflake-shake {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	50% {
+		transform: translateX(30px);
+	}
+}
+
+/* Wrapped gifts, styled like the unopened gifts in the game */
+
+.gifts {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+	gap: 36px;
+	padding: 0 24px 22px;
+}
+
+.gift {
+	position: relative;
+	width: var(--gift-size, 84px);
+	height: var(--gift-size, 84px);
+	background: var(--primary);
+	border: 3px outset black;
+	border-radius: 5px;
+	box-shadow: 5px 5px 3px rgba(0, 0, 0, 0.75);
+	transform: rotate(var(--tilt, 0deg));
+}
+
+.gift .ribbon-v,
+.gift .ribbon-h {
+	position: absolute;
+	background: var(--secondary);
+}
+
+.gift .ribbon-v {
+	top: 0;
+	bottom: 0;
+	width: 7.5%;
+}
+
+.gift .ribbon-h {
+	left: 0;
+	right: 0;
+	height: 7.5%;
+}
+
+.gift .bow {
+	position: absolute;
+	width: 38px;
+	height: 25px;
+	fill: var(--secondary);
+	filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.5));
+}
+
+.gift.corner-tl .ribbon-v {
+	left: 15%;
+}
+
+.gift.corner-tl .ribbon-h {
+	top: 15%;
+}
+
+.gift.corner-tl .bow {
+	left: calc(18.75% - 19px);
+	top: calc(18.75% - 13px);
+}
+
+.gift.corner-br .ribbon-v {
+	right: 15%;
+}
+
+.gift.corner-br .ribbon-h {
+	bottom: 15%;
+}
+
+.gift.corner-br .bow {
+	right: calc(18.75% - 19px);
+	bottom: calc(18.75% - 13px);
+}
+
+.santa-panel {
+	position: relative;
+	margin: 0 20px 20px;
+	padding: 18px 22px;
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.82);
+	backdrop-filter: blur(6px);
+	box-shadow: 0 8px 24px rgba(11, 37, 69, 0.15);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.card-santa .kicker {
+	font-family: Caveat, cursive;
+	font-size: 28px;
+	line-height: 1;
+	color: #B91C1C;
+}
+
+.btn-santa {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 48px;
+	padding: 0 22px;
+	border-radius: 999px;
+	background: #B91C1C;
+	color: #FFFFFF;
+	text-decoration: none;
+	font-weight: 600;
+	font-size: 16px;
+}
+
+.btn-santa:hover,
+.btn-santa:focus-visible {
+	background: #7F1D1D;
+}
+
+/* Footer */
+
+.site-footer {
+	margin-top: auto;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 12px;
+	padding-top: 24px;
+	border-top: 1px solid var(--rule);
+	font-size: 14px;
+	color: var(--muted);
+}
+
+.site-footer a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.site-footer a:hover {
+	text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.terminal .cursor {
+		animation: none;
+	}
+
+	.snowflakes {
+		display: none;
+	}
+}
