@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Room spike</title>
+	<style>
+		body { font: 16px/1.4 system-ui, sans-serif; margin: 16px; max-width: 640px; }
+		button, input { font: inherit; padding: 8px 12px; margin: 4px 4px 4px 0; }
+		input { width: 7em; text-transform: uppercase; }
+		pre { background: #f2f2f2; padding: 8px; white-space: pre-wrap; word-break: break-word; }
+		img { max-width: 160px; display: block; margin: 8px 0; }
+		.bad { color: #b00020; font-weight: bold; }
+	</style>
+</head>
+<body>
+	<h1>Room spike</h1>
+	<p>Throwaway test of the Firebase relay (PLAYER_JOIN.md, M0). Host in one browser, join from another device.</p>
+	<p id="who">Signing in…</p>
+
+	<div id="start" hidden>
+		<button id="host">Host a room</button>
+		<span>or</span>
+		<input id="code" maxlength="6" placeholder="Code" autocapitalize="characters">
+		<button id="join">Join</button>
+	</div>
+
+	<div id="room" hidden>
+		<p>Room <b id="roomCode"></b>, this device is the <b id="role"></b>.</p>
+		<p id="link"></p>
+		<button id="send" hidden>Send a photo and a move</button>
+		<img id="photo" alt="" hidden>
+	</div>
+
+	<pre id="log"></pre>
+
+	<script type="module">
+		import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+		import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+		import { getDatabase, ref, get, set, onValue, onChildAdded, onChildChanged, onDisconnect } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+		// Paste the dev project's web config here (Project settings → Your apps → SDK setup and configuration).
+		const firebaseConfig = {
+			apiKey: "AIzaSyCsTzcW3WZSm7T7hnkucKYPKBYxo6mH7dg",
+			authDomain: "dirty-santa-dev.firebaseapp.com",
+			databaseURL: "https://dirty-santa-dev-default-rtdb.firebaseio.com",
+			projectId: "dirty-santa-dev",
+			appId: "1:783823826040:web:fa27e7118328dbbf9f118d"
+		};
+
+		const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+		const $ = id => document.getElementById(id);
+		const started = performance.now();
+
+		function log(text, bad = false) {
+			const line = document.createElement("div");
+			line.textContent = `${((performance.now() - started) / 1000).toFixed(1)}s  ${text}`;
+			if (bad) line.className = "bad";
+			$("log").append(line);
+		}
+
+		function fail(what) {
+			return error => log(`${what} FAILED: ${error.code ?? error.message}`, true);
+		}
+
+		/** A noisy JPEG of about 300 kB, the size of a shrunk gift photo. */
+		function makePhoto() {
+			const canvas = document.createElement("canvas");
+			canvas.width = 800;
+			canvas.height = 600;
+			const ctx = canvas.getContext("2d");
+			const pixels = ctx.createImageData(canvas.width, canvas.height);
+			for (let i = 0; i < pixels.data.length; i++) {
+				pixels.data[i] = i % 4 === 3 ? 255 : Math.random() * 255;
+			}
+			ctx.putImageData(pixels, 0, 0);
+
+			for (let quality = .9; quality > .05; quality -= .1) {
+				const url = canvas.toDataURL("image/jpeg", quality);
+				if (url.length <= 400000) return url;
+			}
+			return canvas.toDataURL("image/jpeg", .05);
+		}
+
+		if (!firebaseConfig.apiKey) {
+			$("who").textContent = "No Firebase config: paste it into this file first.";
+			throw new Error("No Firebase config");
+		}
+
+		const app = initializeApp(firebaseConfig);
+		const db = getDatabase(app);
+		let uid;
+
+		try {
+			uid = (await signInAnonymously(getAuth(app))).user.uid;
+		} catch (error) {
+			$("who").textContent = "";
+			fail("Sign-in")(error);
+			throw error;
+		}
+
+		$("who").textContent = `Signed in as ${uid.slice(0, 6)}…`;
+		$("start").hidden = false;
+		onValue(ref(db, ".info/connected"), snap => log(snap.val() ? "Connected to Firebase" : "Not connected"));
+
+		function showRoom(code, role) {
+			$("start").hidden = true;
+			$("room").hidden = false;
+			$("roomCode").textContent = code;
+			$("role").textContent = role;
+		}
+
+		async function host() {
+			const code = Array.from({ length: 6 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
+			const room = `rooms/${code}`;
+			let turn = 0;
+
+			await set(ref(db, room), { host: uid, state: { phase: "lobby", turn } });
+			showRoom(code, "host");
+
+			const url = `${location.href.split("?")[0]}?code=${code}`;
+			$("link").textContent = `Open on the other device: ${url}`;
+			log(`Room ${code} made. Keep this page open.`);
+
+			const onJoin = async snap => {
+				const join = snap.val();
+				log(`Join from ${snap.key.slice(0, 6)}…: "${join.name}", photo ${Math.round(join.photo.length / 1000)}k characters`);
+				await set(ref(db, `${room}/photos/g1`), join.photo).catch(fail("Publishing the photo"));
+				await set(ref(db, `${room}/state`), { phase: "running", turn, players: [join.name] }).catch(fail("Publishing state"));
+				await set(ref(db, `${room}/replies/${snap.key}`), { name: join.name }).catch(fail("Replying"));
+			};
+			onChildAdded(ref(db, `${room}/joins`), onJoin, fail("Listening for joins"));
+			onChildChanged(ref(db, `${room}/joins`), onJoin);
+
+			const onMove = async snap => {
+				const move = snap.val().move;
+				if (!move || move.turn !== turn) return;
+				log(`Move from ${snap.key.slice(0, 6)}…: ${move.kind} ${move.gift} on turn ${move.turn}`);
+				turn++;
+				await set(ref(db, `${room}/state/turn`), turn).catch(fail("Publishing the turn"));
+			};
+			onChildAdded(ref(db, `${room}/moves`), onMove, fail("Listening for moves"));
+			onChildChanged(ref(db, `${room}/moves`), onMove);
+
+			onValue(ref(db, `${room}/presence`), snap => log(`Devices connected: ${snap.size}`), fail("Listening for presence"));
+		}
+
+		async function join(code) {
+			const room = `rooms/${code}`;
+			const exists = await get(ref(db, `${room}/host`)).catch(fail("Reading the room"));
+			if (!exists?.exists()) {
+				log(`No room ${code}.`, true);
+				return;
+			}
+			showRoom(code, "player");
+
+			const presence = ref(db, `${room}/presence/${uid}`);
+			onDisconnect(presence).remove();
+			set(presence, true).catch(fail("Presence"));
+
+			let turn = 0;
+			let sentAt = 0;
+			let waitingFor = "";
+
+			onValue(ref(db, `${room}/state`), snap => {
+				const state = snap.val();
+				if (!state) return;
+				if (waitingFor === "move" && state.turn > turn) {
+					log(`Move round trip: ${Math.round(performance.now() - sentAt)} ms`);
+					waitingFor = "";
+				}
+				turn = state.turn;
+				log(`State: ${state.phase}, turn ${state.turn}`);
+			}, fail("Listening for state"));
+
+			onValue(ref(db, `${room}/photos/g1`), snap => {
+				if (!snap.exists()) return;
+				$("photo").src = snap.val();
+				$("photo").hidden = false;
+				if (waitingFor === "photo") {
+					log(`Photo round trip (up, then back down): ${Math.round(performance.now() - sentAt)} ms`);
+					waitingFor = "move";
+					sentAt = performance.now();
+					set(ref(db, `${room}/moves/${uid}/move`), { turn, kind: "open", gift: "g1" }).catch(fail("Sending the move"));
+				}
+			}, fail("Listening for the photo"));
+
+			// The rules must refuse this: only the host writes state.
+			set(ref(db, `${room}/state/turn`), 999).then(
+				() => log("RULES ARE OPEN: a player wrote the state", true),
+				() => log("Rules OK: a player can't write the state")
+			);
+
+			$("send").hidden = false;
+			$("send").onclick = () => {
+				const photo = makePhoto();
+				log(`Sending a photo of ${Math.round(photo.length / 1000)}k characters`);
+				waitingFor = "photo";
+				sentAt = performance.now();
+				// A new name each time, so the host's listener fires again.
+				set(ref(db, `${room}/joins/${uid}`), { name: `Tester ${Math.floor(Math.random() * 1000)}`, photo }).catch(fail("Sending the join"));
+			};
+		}
+
+		$("host").onclick = () => host().catch(fail("Hosting"));
+		$("join").onclick = () => join($("code").value.trim().toUpperCase());
+
+		const code = new URLSearchParams(location.search).get("code");
+		if (code) join(code.toUpperCase());
+	</script>
+</body>
+</html>
