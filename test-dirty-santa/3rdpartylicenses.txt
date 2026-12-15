@@ -431,6 +431,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
+Package: qrcode-generator
+License: "MIT"
+
+
+--------------------------------------------------------------------------------
 Package: @firebase/util
 License: "Apache-2.0"
 
@@ -474,11 +479,6 @@ License: "Apache-2.0"
 --------------------------------------------------------------------------------
 Package: @firebase/auth
 License: "Apache-2.0"
-
-
---------------------------------------------------------------------------------
-Package: qrcode-generator
-License: "MIT"
 
 
 --------------------------------------------------------------------------------
